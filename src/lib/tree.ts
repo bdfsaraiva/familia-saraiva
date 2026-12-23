@@ -3,8 +3,17 @@ import { yearOf } from './format';
 
 const unique = <T,>(items: T[]): T[] => [...new Set(items)];
 
-const byBirth = (a: Person, b: Person): number =>
-  Number(yearOf(a.birth) ?? 9999) - Number(yearOf(b.birth) ?? 9999);
+const birthYear = (person: Person): number => Number(yearOf(person.birth) ?? 9999);
+
+/**
+ * Orders children by birth, with unknown years last. A list whose known years already
+ * increase keeps its order, because it tells the position of the children without a date.
+ */
+function inBirthOrder(people: Person[]): Person[] {
+  const years = people.filter((person) => person.birth?.date).map(birthYear);
+  const ordered = years.length > 0 && years.every((year, index) => !index || years[index - 1] <= year);
+  return ordered ? people : [...people].sort((a, b) => birthYear(a) - birthYear(b));
+}
 
 /** Read-only index over the people and families, with the lookups used by every view. */
 export class FamilyTree {
@@ -52,7 +61,7 @@ export class FamilyTree {
   }
 
   children(person: Person): Person[] {
-    return this.resolve(this.families(person).flatMap((family) => family.children)).sort(byBirth);
+    return inBirthOrder(this.resolve(this.families(person).flatMap((family) => family.children)));
   }
 
   partners(person: Person): Person[] {
@@ -62,7 +71,7 @@ export class FamilyTree {
   /** The person together with their siblings, in order of birth. */
   siblingGroup(person: Person): Person[] {
     const siblings = this.birthFamily.get(person.id)?.children ?? [];
-    return this.resolve([person.id, ...siblings]).sort(byBirth);
+    return inBirthOrder(this.resolve(siblings.length ? siblings : [person.id]));
   }
 
   isAncestorOfRoot(person: Person): boolean {

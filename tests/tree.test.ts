@@ -58,6 +58,19 @@ describe('date input', () => {
   });
 });
 
+describe('siblings', () => {
+  it('keeps the listed order when only some births are known', () => {
+    const born = (id: string, date?: string): Person => ({ ...person(id), ...(date && { birth: { date } }) });
+    const order = (people: Person[]) => {
+      const family = { id: 'F1', partners: [], children: people.map((p) => p.id) };
+      const small = new FamilyTree({ ...sample, rootPerson: people[0].id, people, families: [family] });
+      return small.siblingGroup(people[0]).map((p) => p.id);
+    };
+    expect(order([born('first'), born('second'), born('third', '1968')])).toEqual(['first', 'second', 'third']);
+    expect(order([born('young', '1950'), born('unknown'), born('old', '1940')])).toEqual(['old', 'young', 'unknown']);
+  });
+});
+
 describe('person form', () => {
   it('changes nothing when a person is saved without edits', () => {
     for (const original of published.data.people) {
