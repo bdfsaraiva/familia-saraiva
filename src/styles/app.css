@@ -12,6 +12,7 @@
   --land: light-dark(#fff, #2a364e);
   --note: light-dark(#f5d48b, #7d5b17);
   --focus: #e9a21f;
+  --direct: light-dark(#b87400, #f2b13c);
   --branch-0: light-dark(#a9c4ee, #2c4f8c);
   --branch-1: light-dark(#cfd895, #59652a);
   --branch-2: light-dark(#f3b3a1, #87402f);
@@ -150,6 +151,11 @@ svg .muted { fill: var(--ink); opacity: 0.72; }
 .close-family { display: block; width: 100%; height: auto; margin-bottom: 14px; }
 .close-family .card { stroke-width: 1.2; }
 .close-family .current > .card { stroke-width: 3; }
+.close-family .direct > .card { stroke: var(--direct); stroke-width: 3; }
+.close-family .edge.direct { stroke: var(--direct); stroke-width: 3; opacity: 1; }
+.star { fill: var(--direct); stroke: var(--surface); stroke-width: 2; paint-order: stroke; }
+.legend { display: flex; align-items: center; gap: 6px; margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+.legend .star { width: 18px; height: 18px; }
 .pairs { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 4px 12px; margin: 0; }
 .pairs dt { color: var(--muted); }
 .pairs dd { margin: 0; }

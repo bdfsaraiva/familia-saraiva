@@ -67,6 +67,13 @@ describe('close family', () => {
     expect(nodes.map((node) => node.person.id).sort()).toEqual(['daughter', 'father', 'mother', 'root', 'sister']);
     expect(headings.map((heading) => heading.text)).toEqual(['Filhos', 'Irmãos', 'Pais']);
   });
+
+  it('marks the child or sibling through whom the root descends', () => {
+    const marked = (id: string) => layoutCloseFamily(tree, tree.person(id)).nodes.filter((node) => node.direct).map((node) => node.person.id);
+    expect(marked('grandfather')).toEqual(['father', 'grandmother']);
+    expect(marked('uncle')).toEqual(['father']);
+    expect(marked('root')).toEqual([]);
+  });
 });
 
 describe('published data', () => {
