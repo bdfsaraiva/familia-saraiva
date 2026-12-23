@@ -34,6 +34,7 @@ const limited = ({ id, given, surname, sex, altNames, birth }) => ({ id, given, 
 const publicPeople = people.filter((p) => visible(p.id)).map((person) => {
   if (living.has(person.id) && !hidden) return limited(person);
   if (living.has(person.id)) return { id: person.id, given: '', surname: '', sex: person.sex, living: true };
+  if (settings.livingDetails === 'full') return person;
   const { death, ...rest } = person;
   if (!death) return rest;
   const { cause, ...publicDeath } = death;

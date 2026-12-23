@@ -1,6 +1,6 @@
 # Linhagem Saraiva e Oliveira de Freches
 
-Sessenta registos do concelho de Trancoso e de Aldeia da Serra, de 1705 a 1927, levam a linha dos avós paternos para trás e acrescentam 77 antepassados. A do avô paterno chega aos decavós do Bruno, onze gerações acima dele: moleiros do lado Carlos, proprietários e lavradores do lado Saraiva, jornaleiros do lado Oliveira. A da avó paterna chega aos hexavós: ferreiros, albardeiros e sapateiros de Trancoso do lado Costa Lima, lavradores e jornaleiros das Torres do lado da mãe.
+Sessenta registos do concelho de Trancoso e de Aldeia da Serra, de 1705 a 1927, levam a linha dos avós José e Maria Alice para trás e acrescentam 77 antepassados. A do avô José chega aos decavós do Bruno, onze gerações acima dele: moleiros do lado Carlos, proprietários e lavradores do lado Saraiva, jornaleiros do lado Oliveira. A da avó Maria Alice chega aos hexavós: ferreiros, albardeiros e sapateiros de Trancoso do lado Costa Lima, lavradores e jornaleiros das Torres do lado da mãe.
 
 O apelido Saraiva não vem do pai de Alberto Carlos. Vem da mãe dele, Florisbella, e segue de pai para filho até Antonio Saraiva, de Maceira, na primeira metade do século XVIII. Alberto Carlos e Maria de Jesus eram primos em 2.º grau: a avó dele, Justina, e o avô dela, José de Mello, eram irmãos.
 
@@ -591,13 +591,13 @@ Os assentos seguem da geração mais recente para a mais antiga, de José Joaqui
 
 ## Os Costa Lima e os das Torres
 
-É a família da avó paterna. O apelido Costa Lima chegou por uma mulher, Anna Augusta, filha de um sapateiro de Trancoso.
+É a família da avó Maria Alice. O apelido Costa Lima chegou por uma mulher, Anna Augusta, filha de um sapateiro de Trancoso.
 
 ### Antonio da Costa Lima (1903–1958) e Palmira da Ascenção (1910–2001)
 
 | | |
 | --- | --- |
-| **Parentesco** | Pais da avó paterna, bisavós do Bruno |
+| **Parentesco** | Pais da avó Maria Alice, bisavós do Bruno |
 | **Ele** | Nasceu a 23 de março de 1903, às 4 da manhã, em Fiães. Ferreiro. Sabia assinar |
 | **Pais dele** | Manoel Maria da Costa Lima e Benedicta Rosa de Lemos |
 | **Ela** | Nasceu a 6 de junho de 1910, às 6 da tarde, nas Torres. Doméstica. Não sabia assinar |

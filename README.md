@@ -26,7 +26,7 @@ As imagens vêm do [Digitarq](https://digitarq.arquivos.pt) e pertencem ao Arqui
 
 ## Dados e privacidade
 
-Um site no GitHub Pages pode ser visto por qualquer pessoa. O site mostra toda a família, mas das pessoas que possam estar vivas só publica o nome, os parentescos e o ano de nascimento.
+Um site no GitHub Pages pode ser visto por qualquer pessoa. O site mostra toda a família, com as datas completas, incluindo as pessoas vivas.
 
 | Versão | Ficheiro | Conteúdo | Vai para o GitHub |
 | --- | --- | --- | --- |
@@ -38,7 +38,7 @@ A opção `livingDetails`, em `data/settings.json`, decide o que se publica das 
 
 - `"hidden"`: nada. Os antepassados vivos aparecem como «Pessoa viva».
 - `"year"`: nome, parentescos e ano de nascimento.
-- `"full"`: tudo.
+- `"full"`: tudo, incluindo as causas de morte, que as outras opções escondem. É a opção em uso.
 
 Guarda uma cópia de `data/private/` fora do GitHub.
 
