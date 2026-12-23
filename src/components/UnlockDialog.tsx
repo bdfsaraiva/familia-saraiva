@@ -24,7 +24,7 @@ export function UnlockDialog({ onClose, onUnlock }: Props) {
 
   return (
     <Dialog label="Versão da família" onClose={onClose}>
-      <form className="unlock" onSubmit={submit}>
+      <form className="form" onSubmit={submit}>
         <h2>Versão da família</h2>
         <p>Mostra também as pessoas vivas. Os dados são decifrados neste browser e desaparecem quando fechas a página.</p>
         <input type="password" autoFocus autoComplete="current-password" value={passphrase} onChange={(event) => setPassphrase(event.target.value)} aria-label="Frase-passe" placeholder="Frase-passe" />

@@ -1,14 +1,19 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { AddPersonForm } from './components/AddPersonForm';
+import { Dialog } from './components/Dialog';
 import { DiscoverView } from './components/DiscoverView';
 import { Header } from './components/Header';
 import { PeopleView } from './components/PeopleView';
 import { PersonPanel } from './components/PersonPanel';
+import { PinForm } from './components/PinForm';
+import { RemovePersonForm } from './components/RemovePersonForm';
 import { SearchDialog } from './components/SearchDialog';
 import { StoryView } from './components/StoryView';
 import { TimelineView } from './components/TimelineView';
 import { TreeView } from './components/TreeView';
 import { UnlockDialog } from './components/UnlockDialog';
 import { useHashRoute } from './hooks/useHashRoute';
+import { fetchTree, hasDatabase } from './lib/database';
 import { loadPublicTree } from './lib/data';
 import { FamilyTree } from './lib/tree';
 import type { TreeData } from './lib/types';
@@ -17,16 +22,33 @@ import { TreeProvider } from './TreeContext';
 // The country outlines are heavy, so the map is only downloaded when it is opened.
 const MapView = lazy(() => import('./components/MapView').then((module) => ({ default: module.MapView })));
 
+/** Change to the tree in progress. It waits for the PIN once per visit. */
+type Edit = { action: 'add'; relative?: string } | { action: 'remove'; id: string };
+
 export function App() {
   const [data, setData] = useState<TreeData>();
   const [failed, setFailed] = useState(false);
   const [dialog, setDialog] = useState<'search' | 'unlock'>();
+  const [edit, setEdit] = useState<Edit>();
+  const [pin, setPin] = useState<string>();
   const [route, navigate] = useHashRoute();
   const [center, setCenter] = useState<string>();
 
-  useEffect(() => {
-    loadPublicTree().then(setData, () => setFailed(true));
+  const refresh = useCallback(async () => {
+    const latest = await fetchTree();
+    setData((current) => current && { ...current, ...latest });
   }, []);
+
+  useEffect(() => {
+    loadPublicTree().then(
+      (published) => {
+        setData(published);
+        // The published file shows at once. The database, which also has the people added on the site, replaces it.
+        if (hasDatabase) refresh().catch((error) => console.error(error));
+      },
+      () => setFailed(true),
+    );
+  }, [refresh]);
 
   const tree = useMemo(() => data && new FamilyTree(data), [data]);
   const { view } = route;
@@ -38,11 +60,18 @@ export function App() {
     },
     [navigate, view],
   );
-  const context = useMemo(() => tree && { tree, openPerson }, [tree, openPerson]);
+  const editing = useMemo(
+    () =>
+      hasDatabase
+        ? { add: (relative?: string) => setEdit({ action: 'add', relative }), remove: (id: string) => setEdit({ action: 'remove', id }) }
+        : undefined,
+    [],
+  );
+  const context = useMemo(() => tree && { tree, openPerson, editing }, [tree, openPerson, editing]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (dialog || event.ctrlKey || event.metaKey) return;
+      if (dialog || edit || event.ctrlKey || event.metaKey) return;
       if (event.key === 'Escape') closePanel();
       if (event.key === '/') {
         event.preventDefault();
@@ -51,7 +80,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [dialog, closePanel]);
+  }, [dialog, edit, closePanel]);
 
   if (failed) return <p className="status">Não foi possível carregar a árvore. Recarrega a página.</p>;
   if (!tree || !context) return <p className="status">A carregar a árvore…</p>;
@@ -61,7 +90,7 @@ export function App() {
 
   return (
     <TreeProvider value={context}>
-      <Header view={view} locked={locked} onSearch={() => setDialog('search')} onUnlock={() => setDialog('unlock')} />
+      <Header view={view} locked={locked} onSearch={() => setDialog('search')} onUnlock={() => setDialog('unlock')} onAdd={editing && (() => editing.add())} />
       <main>
         {view === 'arvore' && <TreeView center={center ?? tree.root.id} onCenter={setCenter} />}
         {view === 'pessoas' && <PeopleView />}
@@ -93,6 +122,36 @@ export function App() {
             setDialog(undefined);
           }}
         />
+      )}
+      {edit && (
+        <Dialog label={edit.action === 'add' ? 'Adicionar pessoa' : 'Apagar pessoa'} onClose={() => setEdit(undefined)}>
+          {!pin && <PinForm onClose={() => setEdit(undefined)} onAccepted={setPin} />}
+          {pin && edit.action === 'add' && (
+            <AddPersonForm
+              pin={pin}
+              relative={edit.relative}
+              onClose={() => setEdit(undefined)}
+              onAdded={async (id) => {
+                // The person is already saved at this point, even if reading the tree again fails.
+                await refresh().catch((error) => console.error(error));
+                setEdit(undefined);
+                openPerson(id);
+              }}
+            />
+          )}
+          {pin && edit.action === 'remove' && tree.has(edit.id) && (
+            <RemovePersonForm
+              pin={pin}
+              person={tree.person(edit.id)}
+              onClose={() => setEdit(undefined)}
+              onRemoved={async () => {
+                closePanel();
+                setEdit(undefined);
+                await refresh().catch((error) => console.error(error));
+              }}
+            />
+          )}
+        </Dialog>
       )}
     </TreeProvider>
   );

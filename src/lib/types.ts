@@ -38,6 +38,8 @@ export interface Person {
   origin?: 'family' | 'matched';
   /** Set only in the public data, for people whose details are withheld. */
   living?: boolean;
+  /** Added on the website, so it can also be removed there. */
+  added?: boolean;
 }
 
 export interface Family {

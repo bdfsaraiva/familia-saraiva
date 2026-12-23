@@ -20,7 +20,7 @@ const ORIGIN = {
 };
 
 export function PersonPanel({ person, onClose, onCenter }: Props) {
-  const { tree } = useTree();
+  const { tree, editing } = useTree();
   const events = lifeEvents(tree, person);
   const partners = tree.partners(person);
   const missing = tree.isAncestorOfRoot(person) ? missingFacts(tree, person) : [];
@@ -29,7 +29,11 @@ export function PersonPanel({ person, onClose, onCenter }: Props) {
 
   return (
     <SidePanel key={person.id} title={fullName(person)} subtitle={[relationLabel(tree, person), span].filter(Boolean).join(' · ')} onClose={onClose}>
-      <button className="primary" onClick={() => onCenter(person.id)}>Centrar a árvore aqui</button>
+      <div className="actions">
+        <button className="primary" onClick={() => onCenter(person.id)}>Centrar a árvore aqui</button>
+        {editing && <button onClick={() => editing.add(person.id)}>Adicionar familiar</button>}
+        {editing && person.added && <button onClick={() => editing.remove(person.id)}>Apagar</button>}
+      </div>
 
       <h3>Pais, irmãos e filhos</h3>
       <CloseFamilyTree person={person} />

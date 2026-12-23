@@ -29,7 +29,7 @@ html, body, #root { height: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--sans); }
 #root { display: flex; flex-direction: column; overflow: hidden; }
 h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.15; margin: 0; text-wrap: balance; }
-button, input { font: inherit; color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 a, .link { color: var(--link); }
 ul, ol { list-style: none; margin: 0; padding: 0; }
@@ -147,6 +147,8 @@ svg .muted { fill: var(--ink); opacity: 0.72; }
 .panel h2 { font-size: 27px; padding-right: 52px; }
 .panel h3 { font: 600 16px var(--sans); margin: 24px 0 8px; }
 .panel .subtitle { color: var(--muted); margin: 4px 0 14px; }
+.panel .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.panel .actions button:not(.primary) { min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 8px; background: none; }
 .panel .close { position: sticky; float: right; top: 0; width: 44px; height: 44px; border: 0; border-radius: 8px; background: var(--soft); font-size: 22px; line-height: 1; }
 .close-family { display: block; width: 100%; height: auto; margin-bottom: 14px; }
 .close-family .card { stroke-width: 1.2; }
@@ -169,16 +171,33 @@ svg .muted { fill: var(--ink); opacity: 0.72; }
 /* Dialogs */
 dialog { width: min(560px, calc(100vw - 32px)); margin-top: 9vh; padding: 16px; border: 0; border-radius: 14px; background: var(--surface); color: var(--ink); }
 dialog::backdrop { background: #0b1a3680; }
-dialog input { width: 100%; height: 50px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 17px; }
+dialog { max-height: 86vh; overflow: auto; }
+dialog :is(input:not([type='radio'], [type='checkbox']), select, textarea) { width: 100%; min-height: 50px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 17px; }
+dialog textarea { padding-block: 10px; resize: vertical; }
+dialog :is([type='radio'], [type='checkbox']) { width: 20px; height: 20px; margin: 0; accent-color: var(--blue); }
 .results { max-height: 50vh; overflow: auto; margin-top: 8px; }
 .results button { display: block; width: 100%; padding: 9px 12px; text-align: left; background: none; border: 0; border-radius: 8px; }
 .results button:hover, .results button:focus { background: var(--soft); }
 .results small { display: block; }
-.unlock h2 { font-size: 24px; }
-.unlock .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
-.unlock .row button:not(.primary) { min-height: 44px; padding: 0 16px; background: none; border: 1px solid var(--line); border-radius: 8px; }
+.form h2 { font-size: 24px; }
+.form { display: grid; gap: 14px; }
+.form p { margin: 0; }
+.form label { display: grid; gap: 4px; font-size: 15px; font-weight: 500; }
+.form .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: end; }
+.form fieldset { margin: 0; padding: 0; border: 0; }
+.form legend { padding: 0 0 4px; font-size: 15px; font-weight: 500; }
+.form .options { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.form .options label, .form .check { display: flex; align-items: center; gap: 8px; min-height: 40px; font-weight: 400; }
+.form details { display: grid; }
+.form details > :not(summary) { margin-top: 14px; }
+.form summary { cursor: pointer; min-height: 32px; color: var(--link); }
+.form .pin { max-width: 220px; letter-spacing: 0.3em; }
+.form .row { display: flex; justify-content: flex-end; gap: 8px; }
+.form .row button:not(.primary) { min-height: 44px; padding: 0 16px; background: none; border: 1px solid var(--line); border-radius: 8px; }
 
 @media (max-width: 640px) {
   .top h1 { font-size: 20px; }
   .top-actions button { padding: 0 11px; font-size: 15px; }
+  .top-actions .wide { display: none; }
+  .form .pair { grid-template-columns: 1fr; }
 }

@@ -14,9 +14,11 @@ interface Props {
   locked: boolean;
   onSearch: () => void;
   onUnlock: () => void;
+  /** Undefined hides the button. */
+  onAdd?: () => void;
 }
 
-export function Header({ view, locked, onSearch, onUnlock }: Props) {
+export function Header({ view, locked, onSearch, onUnlock, onAdd }: Props) {
   return (
     <header className="top">
       <h1>Família Saraiva</h1>
@@ -29,6 +31,7 @@ export function Header({ view, locked, onSearch, onUnlock }: Props) {
       </nav>
       <div className="top-actions">
         {locked && <button onClick={onUnlock}>Versão da família</button>}
+        {onAdd && <button onClick={onAdd}>Adicionar<span className="wide"> pessoas</span></button>}
         <button onClick={onSearch}>Procurar</button>
       </div>
     </header>

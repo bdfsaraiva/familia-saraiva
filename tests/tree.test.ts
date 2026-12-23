@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { parseDateInput } from '../src/lib/dateInput';
 import { formatDate, lifeSpan } from '../src/lib/format';
 import { bloodRelation } from '../src/lib/kinship';
 import { layoutCards } from '../src/lib/layout/cards';
@@ -40,6 +41,19 @@ describe('format', () => {
     expect(formatDate({ date: '1903-03-23' })).toBe('23 mar. 1903');
     expect(formatDate({ date: '1927-11', qualifier: 'antes de' })).toBe('antes de nov. 1927');
     expect(lifeSpan({ ...person('x'), birth: { date: '1914' }, death: {} })).toBe('1914–?');
+  });
+});
+
+describe('date input', () => {
+  it('reads full, partial and qualified dates', () => {
+    expect(parseDateInput('5/8/2025')).toEqual({ date: '2025-08-05' });
+    expect(parseDateInput(' 11-1927 ')).toEqual({ date: '1927-11' });
+    expect(parseDateInput('c. 1890')).toEqual({ date: '1890', qualifier: 'c.' });
+    expect(parseDateInput('antes de 9/1911')).toEqual({ date: '1911-09', qualifier: 'antes de' });
+  });
+
+  it.each(['31/2/2020', '13/2020', '20', 'ontem', '2020-02-01'])('rejects %s', (text) => {
+    expect(parseDateInput(text)).toBeUndefined();
   });
 });
 
