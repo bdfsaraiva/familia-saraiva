@@ -2,8 +2,6 @@
 
 Árvore genealógica interativa, feita com React, TypeScript e Vite. É um site estático, preparado para o GitHub Pages.
 
-A árvore abre com toda a família, incluindo irmãos, tios e primos. Os botões **Antepassados** e **Descendentes** mostram só uma linha.
-
 Ao clicar numa pessoa, a ficha mostra uma pequena árvore só com os pais, os irmãos e os filhos.
 
 ## Pôr online
