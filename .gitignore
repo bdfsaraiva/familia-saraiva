@@ -1,0 +1,6 @@
+node_modules
+dist
+# Full family data. Never commit this folder: it names living people.
+data/private
+*.local
+.DS_Store

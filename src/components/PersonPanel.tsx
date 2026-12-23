@@ -1,0 +1,90 @@
+import { lifeEvents, missingFacts } from '../lib/events';
+import { formatDate, fullName, lifeSpan } from '../lib/format';
+import { relationLabel } from '../lib/kinship';
+import { href } from '../hooks/useHashRoute';
+import type { Person } from '../lib/types';
+import { useTree } from '../TreeContext';
+import { CloseFamilyTree } from './CloseFamilyTree';
+import { PersonLink } from './PersonLink';
+import { SidePanel } from './SidePanel';
+
+interface Props {
+  person: Person;
+  onClose: () => void;
+  onCenter: (id: string) => void;
+}
+
+const ORIGIN = {
+  family: 'Informação guardada pela família. Sem documento associado.',
+  matched: 'Correspondência com outra árvore no MyHeritage. Sem documento original associado.',
+};
+
+export function PersonPanel({ person, onClose, onCenter }: Props) {
+  const { tree } = useTree();
+  const events = lifeEvents(tree, person);
+  const partners = tree.partners(person);
+  const missing = tree.isAncestorOfRoot(person) ? missingFacts(tree, person) : [];
+  const checks = tree.data.checks.filter((check) => check.people.includes(person.id));
+  const span = lifeSpan(person);
+
+  return (
+    <SidePanel key={person.id} title={fullName(person)} subtitle={[relationLabel(tree, person), span].filter(Boolean).join(' · ')} onClose={onClose}>
+      <button className="primary" onClick={() => onCenter(person.id)}>Centrar a árvore aqui</button>
+
+      <h3>Pais, irmãos e filhos</h3>
+      <CloseFamilyTree person={person} />
+      {partners.length > 0 && (
+        <dl className="pairs">
+          <dt>Com</dt>
+          <dd>
+            {partners.map((partner) => (
+              <PersonLink key={partner.id} person={partner}>
+                {fullName(partner)} {lifeSpan(partner) && `(${lifeSpan(partner)})`}
+              </PersonLink>
+            ))}
+          </dd>
+        </dl>
+      )}
+
+      {person.living && <p className="note">Os dados das pessoas vivas só aparecem na versão da família.</p>}
+      {checks.map((check) => (
+        <p key={check.title} className="note"><b>{check.title}.</b> {check.text}</p>
+      ))}
+
+      {events.length > 0 && (
+        <>
+          <h3>Vida</h3>
+          <ol className="events">
+            {events.map(({ event, text }, index) => (
+              <li key={index}><time>{formatDate(event) || 'sem data'}</time><span>{text}</span></li>
+            ))}
+          </ol>
+        </>
+      )}
+      {person.note && <p className="note">{person.note}</p>}
+      {person.altNames && <p className="hint">Também aparece como {person.altNames.join(', ')}.</p>}
+
+      {missing.length > 0 && (
+        <>
+          <h3>Por descobrir</h3>
+          <p>{missing.join(' ')} <a href={href('descobrir')}>Ver por onde começar</a></p>
+        </>
+      )}
+
+      {!person.living && (
+        <>
+          <h3>Fonte</h3>
+          {person.sources ? (
+            <ul className="sources">
+              {person.sources.map((source) => (
+                <li key={source.url + source.title}><a href={source.url} target="_blank" rel="noreferrer">{source.title}</a></li>
+              ))}
+            </ul>
+          ) : (
+            <p>{ORIGIN[person.origin ?? 'family']}</p>
+          )}
+        </>
+      )}
+    </SidePanel>
+  );
+}
