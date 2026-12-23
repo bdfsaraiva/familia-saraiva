@@ -1,6 +1,7 @@
 {
   "rootPerson": "I500003",
   "descendantsFrom": "I500040",
+  "livingDetails": "year",
   "publicPeople": [],
   "livingAgeLimit": 110
 }

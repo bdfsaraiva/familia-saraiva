@@ -117,6 +117,7 @@ svg text { fill: var(--ink); font-family: var(--sans); pointer-events: none; }
 svg .muted { fill: var(--ink); opacity: 0.72; }
 .node { cursor: pointer; outline: none; }
 .edge { fill: none; stroke: var(--muted); stroke-width: 1.5; opacity: 0.7; }
+.edge.direct { stroke: var(--ink); stroke-width: 3; opacity: 1; }
 .card { stroke-width: 1.5; }
 .card.M { fill: light-dark(#e3effc, #1c3557); stroke: light-dark(#7fb0e6, #4d86c9); }
 .card.F { fill: light-dark(#fce6ee, #4d2839); stroke: light-dark(#e79ab6, #b8607f); }

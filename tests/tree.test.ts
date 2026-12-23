@@ -2,8 +2,9 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { formatDate, lifeSpan } from '../src/lib/format';
 import { bloodRelation } from '../src/lib/kinship';
-import { layoutCards } from '../src/lib/layout/cards';
+import { CARD, layoutCards } from '../src/lib/layout/cards';
 import { layoutCloseFamily } from '../src/lib/layout/closeFamily';
+import { layoutEveryone } from '../src/lib/layout/everyone';
 import { layoutFan } from '../src/lib/layout/fan';
 import { FamilyTree } from '../src/lib/tree';
 import type { Person, TreeData } from '../src/lib/types';
@@ -52,6 +53,19 @@ describe('kinship', () => {
 });
 
 describe.each([['sample', tree], ['published', published]])('layouts of the %s tree', (_, source) => {
+  it('shows everyone once, without overlaps and with parents to the right of their children', () => {
+    const { cards } = layoutEveryone(source);
+    expect(cards.map((card) => card.person.id).sort()).toEqual(source.data.people.map((p) => p.id).sort());
+    const byId = new Map(cards.map((card) => [card.person.id, card]));
+    for (const { partners, children } of source.data.families) {
+      for (const parent of partners) for (const child of children) expect(byId.get(parent)!.x).toBeGreaterThan(byId.get(child)!.x);
+    }
+    const sorted = [...cards].sort((a, b) => a.x - b.x || a.y - b.y);
+    sorted.slice(1).forEach((card, index) => {
+      if (card.x === sorted[index].x) expect(card.y - sorted[index].y).toBeGreaterThanOrEqual(CARD.height);
+    });
+  });
+
   it('draws shared ancestors only once', () => {
     const ids = layoutCards(source, source.root, 'ancestors').cards.map((card) => card.person.id);
     expect(new Set(ids).size).toBe(ids.length);
