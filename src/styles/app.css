@@ -106,11 +106,12 @@ small { color: var(--muted); font-size: 14px; }
 .caption { position: absolute; left: 8px; top: 8px; z-index: 1; max-width: min(330px, 70vw); padding: 6px 10px; border-radius: 10px; background: color-mix(in srgb, var(--bg) 86%, transparent); pointer-events: none; }
 .caption h2 { font-size: 25px; }
 .caption p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+.caption .more a { pointer-events: auto; color: var(--link); }
 .controls { position: absolute; left: 16px; right: 16px; bottom: 16px; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
 .controls button { pointer-events: auto; }
 @media (max-width: 640px) {
   .caption h2 { font-size: 20px; }
-  .caption p, .controls .zoom { display: none; }
+  .caption p:not(.more), .controls .zoom { display: none; }
 }
 
 svg text { fill: var(--ink); font-family: var(--sans); pointer-events: none; }

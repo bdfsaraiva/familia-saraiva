@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useElementSize } from '../hooks/useElementSize';
+import { href } from '../hooks/useHashRoute';
 import { usePanZoom } from '../hooks/usePanZoom';
 import { fullName, plural } from '../lib/format';
 import { layoutCards } from '../lib/layout/cards';
@@ -65,7 +66,8 @@ export function TreeView({ center, onCenter }: Props) {
     <section className="stage" aria-label="Árvore genealógica">
       <div className="caption">
         <h2>{title}</h2>
-        <p>{plural(people, 'pessoa', 'pessoas')} em {plural(generations, 'geração', 'gerações')}. Toca num nome para abrir a ficha.</p>
+        <p>{plural(people, 'pessoa', 'pessoas')} em {plural(generations, 'geração', 'gerações')}. Toca num nome para ver os pais, irmãos e filhos.</p>
+        <p className="more">A árvore mostra só a linha direta. <a href={href('pessoas')}>Ver as {tree.data.people.length} pessoas</a></p>
       </div>
       <svg ref={svg} className="canvas">
         <g ref={content} transform={attribute}>

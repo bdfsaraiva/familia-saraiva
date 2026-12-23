@@ -42,9 +42,10 @@ export function MapView({ onOpenPlace }: { onOpenPlace: () => void }) {
   }, [size, region, fit, setTransform]);
 
   // Pins with fewer records give way to the ones that would sit under them at this zoom level.
-  const visible = pins.filter((pin, index) =>
-    pins.slice(0, index).every((other) => Math.hypot(other.x - pin.x, other.y - pin.y) * transform.k >= 30),
-  );
+  const visible = pins.reduce<typeof pins>((shown, pin) => {
+    const free = shown.every((other) => Math.hypot(other.x - pin.x, other.y - pin.y) * transform.k >= 30);
+    return free ? [...shown, pin] : shown;
+  }, []);
   const showsName = (pin: (typeof pins)[number]) =>
     visible.every((other) => {
       const dx = (other.x - pin.x) * transform.k;
