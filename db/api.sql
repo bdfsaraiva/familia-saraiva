@@ -17,6 +17,7 @@ create extension if not exists pgcrypto with schema private;
 
 alter table people add column if not exists added_on_site boolean not null default false;
 alter table families add column if not exists added_on_site boolean not null default false;
+alter table families add column if not exists marriage_qualifier text;
 create sequence if not exists private.person_ids start 600001;
 create sequence if not exists private.family_ids start 600001;
 
@@ -27,6 +28,15 @@ create table if not exists private.access (
   locked_until timestamptz not null default '-infinity'
 );
 insert into private.access default values on conflict do nothing;
+
+-- Previous version of every record changed or removed on the site, so that nothing is lost.
+create table if not exists private.history (
+  id bigint generated always as identity primary key,
+  person_id text not null,
+  action text not null check (action in ('update', 'remove')),
+  changed_at timestamptz not null default now(),
+  previous jsonb not null
+);
 
 /* Sets the PIN. Only the database owner can call it. */
 create or replace function private.set_pin(p_pin text) returns text
@@ -62,18 +72,59 @@ begin
   return 'wrong_pin';
 end $$;
 
-create or replace function private.add_event(p_person text, p_kind text, p_event jsonb) returns void
+drop function if exists private.add_event(text, text, jsonb);
+create or replace function private.add_event(p_person text, p_kind text, p_event jsonb, p_position integer default 0) returns void
 language plpgsql set search_path = private, public, pg_temp as $$
 begin
   if p_event is null or jsonb_typeof(p_event) <> 'object' then
     return;
   end if;
-  insert into person_events (person_id, kind, title, date, qualifier, place, map_place, cause)
+  insert into person_events (person_id, kind, title, date, qualifier, place, map_place, cause, position)
   values (
     p_person, p_kind, nullif(p_event->>'title', ''), nullif(p_event->>'date', ''), nullif(p_event->>'qualifier', ''),
-    nullif(p_event->>'place', ''), (select name from places where name = p_event->>'place'), nullif(p_event->>'cause', '')
+    nullif(p_event->>'place', ''),
+    (select name from places where name = coalesce(nullif(p_event->>'mapPlace', ''), p_event->>'place')),
+    nullif(p_event->>'cause', ''), p_position
   );
 end $$;
+
+/* Writes every event of a person who has none yet. */
+create or replace function private.add_events(p_id text, p_person jsonb) returns void
+language plpgsql set search_path = private, public, pg_temp as $$
+declare
+  occupation record;
+begin
+  perform private.add_event(p_id, kind, p_person->kind) from unnest(array['birth', 'baptism', 'death', 'burial', 'occupation']) as kind;
+  if jsonb_typeof(p_person->'occupations') = 'array' then
+    for occupation in select value, ordinality from jsonb_array_elements(p_person->'occupations') with ordinality loop
+      perform private.add_event(p_id, 'occupation', occupation.value, occupation.ordinality::integer - 1);
+    end loop;
+  end if;
+end $$;
+
+create or replace function private.alt_names(p_person jsonb) returns text[]
+language sql immutable set search_path = pg_temp as $$
+  select array_agg(trim(value)) from jsonb_array_elements_text(
+    case when jsonb_typeof(p_person->'altNames') = 'array' then p_person->'altNames' else '[]' end
+  ) where trim(value) <> ''
+$$;
+
+create or replace function private.save_history(p_id text, p_action text) returns void
+language sql set search_path = private, public, pg_temp as $$
+  insert into history (person_id, action, previous)
+  select p_id, p_action, jsonb_build_object(
+    'person', to_jsonb(p),
+    'events', (select jsonb_agg(to_jsonb(e)) from person_events e where e.person_id = p.id),
+    'families', (
+      select jsonb_agg(to_jsonb(f) || jsonb_build_object(
+        'partners', (select jsonb_agg(person_id order by position) from family_partners where family_id = f.id),
+        'children', (select jsonb_agg(person_id order by position) from family_children where family_id = f.id)))
+      from families f
+      where exists (select from family_partners where family_id = f.id and person_id = p.id)
+        or exists (select from family_children where family_id = f.id and person_id = p.id)
+    )
+  ) from people p where p.id = p_id
+$$;
 
 /* The whole tree, in the same shape as public/data/tree.json. */
 create or replace function public.get_tree() returns jsonb
@@ -115,7 +166,7 @@ language sql stable security definer set search_path = public, pg_temp as $$
           'children', coalesce((select jsonb_agg(person_id order by position) from family_children where family_id = f.id), '[]')
         ) || case when coalesce(f.marriage_date::text, f.marriage_place, f.marriage_map_place) is null then '{}'
              else jsonb_build_object('marriage', jsonb_strip_nulls(jsonb_build_object(
-               'date', f.marriage_date, 'place', f.marriage_place, 'mapPlace', f.marriage_map_place))) end
+               'date', f.marriage_date, 'qualifier', f.marriage_qualifier, 'place', f.marriage_place, 'mapPlace', f.marriage_map_place))) end
         order by f.id)
       from families f
     ),
@@ -169,10 +220,10 @@ begin
     end if;
 
     new_id := 'I' || nextval('private.person_ids');
-    insert into people (id, given, surname, sex, married_name, note, origin, added_on_site)
+    insert into people (id, given, surname, sex, alt_names, married_name, note, origin, added_on_site)
     values (new_id, trim(p_person->>'given'), coalesce(trim(p_person->>'surname'), ''), p_person->>'sex',
-      nullif(trim(p_person->>'marriedName'), ''), nullif(trim(p_person->>'note'), ''), 'family', true);
-    perform private.add_event(new_id, kind, p_person->kind) from unnest(array['birth', 'baptism', 'death', 'burial', 'occupation']) as kind;
+      private.alt_names(p_person), nullif(trim(p_person->>'marriedName'), ''), nullif(trim(p_person->>'note'), ''), 'family', true);
+    perform private.add_events(new_id, p_person);
 
     if target is null then
       target := 'F' || nextval('private.family_ids');
@@ -194,6 +245,7 @@ begin
 
     if p_relation = 'partner' and p_marriage is not null then
       update families set
+        marriage_qualifier = case when marriage_date is null then nullif(p_marriage->>'qualifier', '') else marriage_qualifier end,
         marriage_date = coalesce(marriage_date, nullif(p_marriage->>'date', '')),
         marriage_place = coalesce(marriage_place, nullif(p_marriage->>'place', '')),
         marriage_map_place = coalesce(marriage_map_place, (select name from places where name = p_marriage->>'place'))
@@ -203,6 +255,51 @@ begin
     return jsonb_build_object('status', 'invalid');
   end;
   return jsonb_build_object('status', 'ok', 'id', new_id);
+end $$;
+
+/*
+ * Replaces the details of any person. Relatives and sources stay as they are.
+ * p_marriages maps the id of each changed family to its marriage, where an empty object clears it.
+ */
+create or replace function public.update_person(p_pin text, p_id text, p_person jsonb, p_marriages jsonb default null) returns jsonb
+language plpgsql security definer set search_path = public, private, pg_temp as $$
+declare
+  pin_status text := private.verify_pin(p_pin);
+  marriage record;
+begin
+  if pin_status <> 'ok' then
+    return jsonb_build_object('status', pin_status);
+  end if;
+  if p_person is null or jsonb_typeof(p_person) <> 'object' or octet_length(p_person::text) > 20000
+    or not exists (select from people where id = p_id) then
+    return jsonb_build_object('status', 'invalid');
+  end if;
+
+  begin
+    perform private.save_history(p_id, 'update');
+    update people set
+      given = coalesce(trim(p_person->>'given'), ''),
+      surname = coalesce(trim(p_person->>'surname'), ''),
+      sex = p_person->>'sex',
+      alt_names = private.alt_names(p_person),
+      married_name = nullif(trim(p_person->>'marriedName'), ''),
+      note = nullif(trim(p_person->>'note'), '')
+    where id = p_id;
+    delete from person_events where person_id = p_id;
+    perform private.add_events(p_id, p_person);
+
+    for marriage in select key, value from jsonb_each(coalesce(p_marriages, '{}')) loop
+      update families set
+        marriage_date = nullif(marriage.value->>'date', ''),
+        marriage_qualifier = nullif(marriage.value->>'qualifier', ''),
+        marriage_place = nullif(marriage.value->>'place', ''),
+        marriage_map_place = (select name from places where name = coalesce(nullif(marriage.value->>'mapPlace', ''), marriage.value->>'place'))
+      where id = marriage.key and exists (select from family_partners where family_id = id and person_id = p_id);
+    end loop;
+  exception when check_violation or not_null_violation or invalid_parameter_value then
+    return jsonb_build_object('status', 'invalid');
+  end;
+  return jsonb_build_object('status', 'ok');
 end $$;
 
 /* Removes a person added on the website. People from the original import are never removed. */
@@ -218,6 +315,7 @@ begin
     return jsonb_build_object('status', 'invalid');
   end if;
   begin
+    perform private.save_history(p_id, 'remove');
     delete from people where id = p_id;
     delete from families f where f.added_on_site and
       (select count(*) from family_partners where family_id = f.id) + (select count(*) from family_children where family_id = f.id) < 2;
@@ -237,6 +335,7 @@ end $$;
 revoke all on all functions in schema public from public;
 revoke all on all functions in schema private from public;
 grant usage on schema public to anonymous;
-grant execute on function get_tree(), check_pin(text), add_person(text, text, text, jsonb, text, jsonb), remove_person(text, text) to anonymous;
+grant execute on function get_tree(), check_pin(text), add_person(text, text, text, jsonb, text, jsonb),
+  update_person(text, text, jsonb, jsonb), remove_person(text, text) to anonymous;
 
 commit;

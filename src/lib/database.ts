@@ -5,23 +5,25 @@ export type Relation = 'child' | 'sibling' | 'partner' | 'parent';
 export type PinStatus = 'ok' | 'wrong_pin' | 'locked';
 export type Failure = Exclude<PinStatus, 'ok'> | 'invalid' | 'family_full' | 'has_relatives' | 'offline';
 
-export interface NewPerson {
+/** Everything about a person that can be written in the form. */
+export interface PersonDetails {
   given: string;
   surname: string;
   sex: Sex;
+  altNames?: string[];
   marriedName?: string;
   note?: string;
   birth?: LifeEvent;
   baptism?: LifeEvent;
   death?: LifeEvent;
   burial?: LifeEvent;
-  occupation?: Occupation;
+  occupations?: Occupation[];
 }
 
 export interface Addition {
   relative: string;
   relation: Relation;
-  person: NewPerson;
+  person: PersonDetails;
   /** Existing couple that receives the child, or family that receives the missing partner. */
   family?: string;
   marriage?: LifeEvent;
@@ -78,6 +80,10 @@ export const addPerson = (pin: string, { relative, relation, person, family, mar
     p_family: family ?? null,
     p_marriage: marriage ?? null,
   });
+
+/** `marriages` holds only the changed ones, by family id. An empty event clears the marriage. */
+export const updatePerson = (pin: string, id: string, person: PersonDetails, marriages: Record<string, LifeEvent>) =>
+  change<object>('update_person', { p_pin: pin, p_id: id, p_person: person, p_marriages: marriages });
 
 export const removePerson = (pin: string, id: string) => change<object>('remove_person', { p_pin: pin, p_id: id });
 

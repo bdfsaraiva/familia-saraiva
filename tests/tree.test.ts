@@ -6,6 +6,7 @@ import { bloodRelation } from '../src/lib/kinship';
 import { layoutCards } from '../src/lib/layout/cards';
 import { layoutCloseFamily } from '../src/lib/layout/closeFamily';
 import { layoutFan } from '../src/lib/layout/fan';
+import { fieldsFrom, findWrongDate, toDetails } from '../src/lib/personForm';
 import { FamilyTree } from '../src/lib/tree';
 import type { Person, TreeData } from '../src/lib/types';
 
@@ -54,6 +55,21 @@ describe('date input', () => {
 
   it.each(['31/2/2020', '13/2020', '20', 'ontem', '2020-02-01'])('rejects %s', (text) => {
     expect(parseDateInput(text)).toBeUndefined();
+  });
+});
+
+describe('person form', () => {
+  it('changes nothing when a person is saved without edits', () => {
+    for (const original of published.data.people) {
+      const { id: _id, origin: _origin, sources: _sources, added: _added, living: _living, ...details } = original;
+      expect(toDetails(fieldsFrom(original), original.sex, original)).toEqual(details);
+      expect(findWrongDate(fieldsFrom(original))).toBeUndefined();
+    }
+  });
+
+  it('forgets the map position when the place changes', () => {
+    const original: Person = { ...person('x'), birth: { date: '1914', place: 'Freches', mapPlace: 'Freches, Trancoso' } };
+    expect(toDetails({ ...fieldsFrom(original), birthPlace: 'Lisboa' }, 'M', original).birth).toEqual({ date: '1914', place: 'Lisboa' });
   });
 });
 

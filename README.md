@@ -24,11 +24,11 @@ O workflow `.github/workflows/deploy.yml` testa, compila e publica a cada push e
 
 As imagens vêm do [Digitarq](https://digitarq.arquivos.pt) e pertencem ao Arquivo Distrital da Guarda e à Torre do Tombo. O documento tem a ligação para cada original.
 
-## Adicionar pessoas no site
+## Adicionar e editar pessoas no site
 
 O botão **Adicionar pessoas** pede um PIN e grava numa base de dados Postgres, na [Neon](https://neon.com). O site continua no GitHub Pages: mostra logo `public/data/tree.json` e troca-o pelos dados da base de dados quando ela responde. Se ela falhar, fica a versão publicada.
 
-O PIN é verificado dentro da base de dados, que só guarda o hash. Cinco erros bloqueiam as tentativas durante dez minutos. Sem PIN, os visitantes só podem ler.
+O PIN é verificado dentro da base de dados, que só guarda o hash. Cinco erros bloqueiam as tentativas durante dez minutos. Sem PIN, os visitantes só podem ler. Antes de cada edição ou remoção, a versão anterior fica na tabela `private.history`.
 
 1. Corre `node scripts/build-import-sql.mjs` e executa `data/private/import.sql` no SQL Editor da Neon. Só é preciso uma vez.
 2. Ativa a **Data API** com **Neon Auth** e deixa **Grant public schema access** por marcar.
@@ -36,7 +36,9 @@ O PIN é verificado dentro da base de dados, que só guarda o hash. Cinco erros 
 4. Define o PIN, com 6 a 12 algarismos: `select private.set_pin('...');`
 5. Em `src/config.ts`, põe os endereços da Data API e do Neon Auth.
 
-As pessoas adicionadas no site ficam só na base de dados. Não aparecem em `data/private/`.
+As pessoas adicionadas e as alterações feitas no site ficam só na base de dados. Não aparecem em `data/private/`.
+
+Quando `db/api.sql` mudar, executa-o outra vez e carrega em **Refresh schema cache** na página da Data API. Não apaga dados nem o PIN.
 
 ## Dados e privacidade
 

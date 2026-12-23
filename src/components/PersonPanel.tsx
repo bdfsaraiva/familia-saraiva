@@ -32,6 +32,7 @@ export function PersonPanel({ person, onClose, onCenter }: Props) {
       <div className="actions">
         <button className="primary" onClick={() => onCenter(person.id)}>Centrar a árvore aqui</button>
         {editing && <button onClick={() => editing.add(person.id)}>Adicionar familiar</button>}
+        {editing && <button onClick={() => editing.update(person.id)}>Editar</button>}
         {editing && person.added && <button onClick={() => editing.remove(person.id)}>Apagar</button>}
       </div>
 

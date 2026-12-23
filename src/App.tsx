@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react
 import { AddPersonForm } from './components/AddPersonForm';
 import { Dialog } from './components/Dialog';
 import { DiscoverView } from './components/DiscoverView';
+import { EditPersonForm } from './components/EditPersonForm';
 import { Header } from './components/Header';
 import { PeopleView } from './components/PeopleView';
 import { PersonPanel } from './components/PersonPanel';
@@ -23,7 +24,9 @@ import { TreeProvider } from './TreeContext';
 const MapView = lazy(() => import('./components/MapView').then((module) => ({ default: module.MapView })));
 
 /** Change to the tree in progress. It waits for the PIN once per visit. */
-type Edit = { action: 'add'; relative?: string } | { action: 'remove'; id: string };
+type Edit = { action: 'add'; relative?: string } | { action: 'update' | 'remove'; id: string };
+
+const EDIT_LABELS = { add: 'Adicionar pessoa', update: 'Editar pessoa', remove: 'Apagar pessoa' };
 
 export function App() {
   const [data, setData] = useState<TreeData>();
@@ -63,7 +66,11 @@ export function App() {
   const editing = useMemo(
     () =>
       hasDatabase
-        ? { add: (relative?: string) => setEdit({ action: 'add', relative }), remove: (id: string) => setEdit({ action: 'remove', id }) }
+        ? {
+            add: (relative?: string) => setEdit({ action: 'add', relative }),
+            update: (id: string) => setEdit({ action: 'update', id }),
+            remove: (id: string) => setEdit({ action: 'remove', id }),
+          }
         : undefined,
     [],
   );
@@ -124,7 +131,7 @@ export function App() {
         />
       )}
       {edit && (
-        <Dialog label={edit.action === 'add' ? 'Adicionar pessoa' : 'Apagar pessoa'} onClose={() => setEdit(undefined)}>
+        <Dialog label={EDIT_LABELS[edit.action]} onClose={() => setEdit(undefined)}>
           {!pin && <PinForm onClose={() => setEdit(undefined)} onAccepted={setPin} />}
           {pin && edit.action === 'add' && (
             <AddPersonForm
@@ -136,6 +143,17 @@ export function App() {
                 await refresh().catch((error) => console.error(error));
                 setEdit(undefined);
                 openPerson(id);
+              }}
+            />
+          )}
+          {pin && edit.action === 'update' && tree.has(edit.id) && (
+            <EditPersonForm
+              pin={pin}
+              person={tree.person(edit.id)}
+              onClose={() => setEdit(undefined)}
+              onSaved={async () => {
+                await refresh().catch((error) => console.error(error));
+                setEdit(undefined);
               }}
             />
           )}

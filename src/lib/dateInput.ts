@@ -1,9 +1,9 @@
 import type { LifeEvent } from './types';
 
-const PATTERN = /^(?:(c\.?|antes de|depois de)\s*)?(?:(?:(\d{1,2})[/.-])?(\d{1,2})[/.-])?(\d{4})$/i;
+const PATTERN = /^(?:(c\.?|antes de|depois de|até)\s*)?(?:(?:(\d{1,2})[/.-])?(\d{1,2})[/.-])?(\d{4})$/i;
 
 /**
- * Reads a date typed as day/month/year, month/year or year, with an optional "c.", "antes de" or "depois de".
+ * Reads a date typed as day/month/year, month/year or year, with an optional "c.", "antes de", "depois de" or "até".
  * Returns undefined when the text is not a real date.
  */
 export function parseDateInput(text: string): Pick<LifeEvent, 'date' | 'qualifier'> | undefined {
@@ -18,4 +18,11 @@ export function parseDateInput(text: string): Pick<LifeEvent, 'date' | 'qualifie
   const date = [year, month?.padStart(2, '0'), day?.padStart(2, '0')].filter(Boolean).join('-');
   if (!prefix) return { date };
   return { date, qualifier: /^c/i.test(prefix) ? 'c.' : prefix.toLowerCase() };
+}
+
+/** The inverse of parseDateInput, used to fill a form with an existing date. */
+export function formatDateInput(event?: LifeEvent): string {
+  if (!event?.date) return '';
+  const date = event.date.split('-').reverse().map((part) => String(Number(part))).join('/');
+  return event.qualifier ? `${event.qualifier} ${date}` : date;
 }
