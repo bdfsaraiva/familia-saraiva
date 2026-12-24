@@ -37,9 +37,16 @@ export function App() {
   const [route, navigate] = useHashRoute();
   const [center, setCenter] = useState<string>();
 
+  const [outdated, setOutdated] = useState(false);
   const refresh = useCallback(async () => {
-    const latest = await fetchTree();
-    setData((current) => current && { ...current, ...latest });
+    setOutdated(false);
+    try {
+      const latest = await fetchTree();
+      setData((current) => current && { ...current, ...latest });
+    } catch (error) {
+      console.error(error);
+      setOutdated(true);
+    }
   }, []);
 
   useEffect(() => {
@@ -47,7 +54,7 @@ export function App() {
       (published) => {
         setData(published);
         // The published file shows at once. The database, which also has the people added on the site, replaces it.
-        if (hasDatabase) refresh().catch((error) => console.error(error));
+        if (hasDatabase) refresh();
       },
       () => setFailed(true),
     );
@@ -130,6 +137,12 @@ export function App() {
           }}
         />
       )}
+      {outdated && (
+        <div className="outdated" role="alert">
+          Não foi possível ler as alterações mais recentes. Podem faltar pessoas.
+          <button onClick={refresh}>Tentar outra vez</button>
+        </div>
+      )}
       {edit && (
         <Dialog label={EDIT_LABELS[edit.action]} onClose={() => setEdit(undefined)}>
           {!pin && <PinForm onClose={() => setEdit(undefined)} onAccepted={setPin} />}
@@ -140,7 +153,7 @@ export function App() {
               onClose={() => setEdit(undefined)}
               onAdded={async (id) => {
                 // The person is already saved at this point, even if reading the tree again fails.
-                await refresh().catch((error) => console.error(error));
+                await refresh();
                 setEdit(undefined);
                 openPerson(id);
               }}
@@ -152,7 +165,7 @@ export function App() {
               person={tree.person(edit.id)}
               onClose={() => setEdit(undefined)}
               onSaved={async () => {
-                await refresh().catch((error) => console.error(error));
+                await refresh();
                 setEdit(undefined);
               }}
             />
@@ -165,7 +178,7 @@ export function App() {
               onRemoved={async () => {
                 closePanel();
                 setEdit(undefined);
-                await refresh().catch((error) => console.error(error));
+                await refresh();
               }}
             />
           )}

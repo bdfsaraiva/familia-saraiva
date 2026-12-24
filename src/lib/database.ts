@@ -67,7 +67,22 @@ async function change<T>(name: string, parameters: object): Promise<Result<T>> {
   }
 }
 
-export const fetchTree = () => call<{ people: Person[]; families: Family[]; places: Place[] }>('get_tree');
+type LatestTree = { people: Person[]; families: Family[]; places: Place[] };
+
+/** Waits between attempts to read the tree. The database sleeps when idle and may take a moment to wake up. */
+const RETRY_DELAYS = [1000, 3000, 6000];
+
+export async function fetchTree(): Promise<LatestTree> {
+  for (const delay of RETRY_DELAYS) {
+    try {
+      return await call<LatestTree>('get_tree');
+    } catch (error) {
+      console.warn(error);
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+  }
+  return call<LatestTree>('get_tree');
+}
 
 export const checkPin = (pin: string) => change<object>('check_pin', { p_pin: pin });
 
