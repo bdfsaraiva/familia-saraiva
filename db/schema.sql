@@ -41,7 +41,7 @@ create table person_sources (
   person_id text not null references people on delete cascade,
   position integer not null,
   title text not null,
-  url text not null,
+  url text, -- Null when the source is not online
   primary key (person_id, position)
 );
 

@@ -56,9 +56,10 @@ export function PersonPanel({ person, onClose, onCenter }: Props) {
         <p key={check.title} className="note"><b>{check.title}.</b> {check.text}</p>
       ))}
 
+      <h3>Vida</h3>
+      {events.length === 0 && <p>Ainda não há datas nem lugares conhecidos.</p>}
       {events.length > 0 && (
         <>
-          <h3>Vida</h3>
           <ol className="events">
             {events.map(({ event, text }, index) => (
               <li key={index}><time>{formatDate(event) || 'sem data'}</time><span>{text}</span></li>
@@ -78,11 +79,13 @@ export function PersonPanel({ person, onClose, onCenter }: Props) {
 
       {!person.living && (
         <>
-          <h3>Fonte</h3>
+          <h3>{person.sources && person.sources.length > 1 ? 'Fontes' : 'Fonte'}</h3>
           {person.sources ? (
             <ul className="sources">
               {person.sources.map((source) => (
-                <li key={source.url + source.title}><a href={source.url} target="_blank" rel="noreferrer">{source.title}</a></li>
+                <li key={source.title + (source.url ?? '')}>
+                  {source.url ? <a href={source.url} target="_blank" rel="noreferrer">{source.title}</a> : source.title}
+                </li>
               ))}
             </ul>
           ) : (

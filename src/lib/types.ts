@@ -17,7 +17,8 @@ export interface Occupation extends LifeEvent {
 
 export interface Source {
   title: string;
-  url: string;
+  /** Missing when the source is not online, such as what the family remembers. */
+  url?: string;
 }
 
 export interface Person {

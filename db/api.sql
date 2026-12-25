@@ -224,6 +224,7 @@ begin
     values (new_id, trim(p_person->>'given'), coalesce(trim(p_person->>'surname'), ''), p_person->>'sex',
       private.alt_names(p_person), nullif(trim(p_person->>'marriedName'), ''), nullif(trim(p_person->>'note'), ''), 'family', true);
     perform private.add_events(new_id, p_person);
+    insert into person_sources (person_id, position, title) values (new_id, 0, 'Informação da família');
 
     if target is null then
       target := 'F' || nextval('private.family_ids');
