@@ -45,6 +45,13 @@ create table person_sources (
   primary key (person_id, position)
 );
 
+-- Pages before and after a Digitarq page used as a source, because many records span two pages.
+create table document_pages (
+  file_id bigint primary key,
+  previous_file_id bigint,
+  next_file_id bigint
+);
+
 create table families (
   id text primary key,
   marriage_date partial_date,
@@ -74,6 +81,7 @@ alter table places enable row level security;
 alter table people enable row level security;
 alter table person_events enable row level security;
 alter table person_sources enable row level security;
+alter table document_pages enable row level security;
 alter table families enable row level security;
 alter table family_partners enable row level security;
 alter table family_children enable row level security;

@@ -24,6 +24,8 @@ O workflow `.github/workflows/deploy.yml` testa, compila e publica a cada push e
 
 As imagens vêm do [Digitarq](https://digitarq.arquivos.pt) e pertencem ao Arquivo Distrital da Guarda e à Torre do Tombo. O documento tem a ligação para cada original.
 
+Na ficha de cada pessoa, a secção **Documentos** mostra as páginas originais, lidas diretamente do Digitarq. A tabela `document_pages` guarda as páginas anterior e seguinte de cada uma. Uma fonte nova com ligação do Digitarq aparece logo, mesmo sem entrada nessa tabela.
+
 ## Adicionar e editar pessoas no site
 
 O botão **Adicionar pessoas** pede um PIN e grava numa base de dados Postgres, na [Neon](https://neon.com). O site continua no GitHub Pages: mostra logo `public/data/tree.json` e troca-o pelos dados da base de dados quando ela responde. Se ela falhar, fica a versão publicada.

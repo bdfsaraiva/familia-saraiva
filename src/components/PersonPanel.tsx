@@ -1,3 +1,4 @@
+import { toDocument } from '../lib/documents';
 import { lifeEvents, missingFacts } from '../lib/events';
 import { formatDate, fullName, lifeSpan } from '../lib/format';
 import { relationLabel } from '../lib/kinship';
@@ -5,6 +6,7 @@ import { href } from '../hooks/useHashRoute';
 import type { Person } from '../lib/types';
 import { useTree } from '../TreeContext';
 import { CloseFamilyTree } from './CloseFamilyTree';
+import { DocumentList } from './DocumentList';
 import { PersonLink } from './PersonLink';
 import { SidePanel } from './SidePanel';
 
@@ -26,6 +28,8 @@ export function PersonPanel({ person, onClose, onCenter }: Props) {
   const missing = tree.isAncestorOfRoot(person) ? missingFacts(tree, person) : [];
   const checks = tree.data.checks.filter((check) => check.people.includes(person.id));
   const span = lifeSpan(person);
+  const documents = (person.sources ?? []).map(toDocument).filter((document) => document !== undefined);
+  const otherSources = (person.sources ?? []).filter((source) => !toDocument(source));
 
   return (
     <SidePanel key={person.id} title={fullName(person)} subtitle={[relationLabel(tree, person), span].filter(Boolean).join(' · ')} onClose={onClose}>
@@ -77,12 +81,19 @@ export function PersonPanel({ person, onClose, onCenter }: Props) {
         </>
       )}
 
-      {!person.living && (
+      {documents.length > 0 && (
         <>
-          <h3>{person.sources && person.sources.length > 1 ? 'Fontes' : 'Fonte'}</h3>
-          {person.sources ? (
+          <h3>{documents.length > 1 ? 'Documentos' : 'Documento'}</h3>
+          <DocumentList key={person.id} documents={documents} />
+        </>
+      )}
+
+      {!person.living && (otherSources.length > 0 || documents.length === 0) && (
+        <>
+          <h3>{documents.length > 0 ? 'Outras fontes' : otherSources.length > 1 ? 'Fontes' : 'Fonte'}</h3>
+          {otherSources.length > 0 ? (
             <ul className="sources">
-              {person.sources.map((source) => (
+              {otherSources.map((source) => (
                 <li key={source.title + (source.url ?? '')}>
                   {source.url ? <a href={source.url} target="_blank" rel="noreferrer">{source.title}</a> : source.title}
                 </li>

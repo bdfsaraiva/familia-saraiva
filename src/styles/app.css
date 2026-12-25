@@ -170,6 +170,13 @@ svg .muted { fill: var(--ink); opacity: 0.72; }
   .panel { inset: auto 0 0; height: 68%; width: 100%; border-left: 0; border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; }
 }
 
+/* Scanned documents */
+.documents { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.documents button { display: block; width: 100%; height: 100%; padding: 0; overflow: hidden; text-align: left; vertical-align: top; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--link); }
+.documents button:hover { border-color: var(--link); }
+.documents img { display: block; width: 100%; height: 130px; object-fit: cover; object-position: top; background: var(--soft); }
+.documents span { display: block; padding: 8px 10px; font-size: 15px; line-height: 1.35; }
+
 /* Dialogs */
 dialog { width: min(560px, calc(100vw - 32px)); margin-top: 9vh; padding: 16px; border: 0; border-radius: 14px; background: var(--surface); color: var(--ink); }
 dialog::backdrop { background: #0b1a3680; }
@@ -196,6 +203,16 @@ dialog :is([type='radio'], [type='checkbox']) { width: 20px; height: 20px; margi
 .form .pin { max-width: 220px; letter-spacing: 0.3em; }
 .form .row { display: flex; justify-content: flex-end; gap: 8px; }
 .form .row button:not(.primary) { min-height: 44px; padding: 0 16px; background: none; border: 1px solid var(--line); border-radius: 8px; }
+
+.viewer dialog { width: min(1100px, calc(100vw - 24px)); max-height: 96vh; margin-top: 2vh; }
+.viewer header { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+.viewer h2 { font-size: 21px; padding-top: 8px; }
+.viewer .close { flex: none; width: 44px; height: 44px; border: 0; border-radius: 8px; background: var(--soft); font-size: 22px; line-height: 1; }
+.viewer .controls { position: static; pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+.viewer .controls button:disabled { opacity: 0.45; }
+.viewer .sheet { overflow: auto; height: calc(96vh - 170px); border-radius: 8px; background: var(--soft); }
+.viewer .sheet img { display: block; max-width: 100%; max-height: 100%; margin: auto; cursor: zoom-in; }
+.viewer .sheet img.zoomed { max-width: none; max-height: none; width: max(100%, 1700px); cursor: zoom-out; }
 
 @media (max-width: 640px) {
   .top h1 { font-size: 20px; }

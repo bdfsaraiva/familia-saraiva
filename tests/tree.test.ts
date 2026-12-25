@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseDateInput } from '../src/lib/dateInput';
+import { pageUrl, toDocument } from '../src/lib/documents';
 import { formatDate, lifeSpan } from '../src/lib/format';
 import { bloodRelation } from '../src/lib/kinship';
 import { layoutCards } from '../src/lib/layout/cards';
@@ -126,5 +127,25 @@ describe('published data', () => {
       expect(Object.keys(entry).sort()).toEqual(['given', 'id', 'living', 'sex', 'surname']);
       expect(entry.given + entry.surname).toBe('');
     }
+  });
+});
+
+describe('documents', () => {
+  const url = 'https://digitarq.arquivos.pt/fileViewer/abc?isRepresentation=false&selectedFile=20&fileType=IMAGE';
+
+  it('puts the pages around the record in reading order', () => {
+    const document = toDocument({ title: 'Batismo', url, previousPage: 30, nextPage: 10 })!;
+    expect(document.pages).toEqual([30, 20, 10]);
+    expect(document.main).toBe(1);
+    expect(pageUrl(document, 10)).toContain('selectedFile=10&');
+  });
+
+  it('shows only the page itself when the others are unknown', () => {
+    expect(toDocument({ title: 'Batismo', url })).toMatchObject({ pages: [20], main: 0 });
+  });
+
+  it('ignores sources without a scanned page', () => {
+    expect(toDocument({ title: 'Família' })).toBeUndefined();
+    expect(toDocument({ title: 'Inventário', url: 'https://digitarq.arquivos.pt/documentDetails/abc' })).toBeUndefined();
   });
 });

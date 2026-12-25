@@ -19,6 +19,9 @@ export interface Source {
   title: string;
   /** Missing when the source is not online, such as what the family remembers. */
   url?: string;
+  /** Digitarq file ids of the pages around the one in `url`, because many records span two pages. */
+  previousPage?: number;
+  nextPage?: number;
 }
 
 export interface Person {

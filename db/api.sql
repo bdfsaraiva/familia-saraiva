@@ -142,8 +142,11 @@ language sql stable security definer set search_path = public, pg_temp as $$
     select person_id, jsonb_agg(event order by position) as list from events where kind = 'occupation' group by person_id
   ),
   sources as (
-    select person_id, jsonb_agg(jsonb_build_object('title', title, 'url', url) order by position) as list
-    from person_sources group by person_id
+    select s.person_id, jsonb_agg(jsonb_strip_nulls(jsonb_build_object(
+        'title', s.title, 'url', s.url, 'previousPage', d.previous_file_id, 'nextPage', d.next_file_id)) order by s.position) as list
+    from person_sources s
+    left join document_pages d on d.file_id = substring(s.url from 'selectedFile=(\d+)')::bigint
+    group by s.person_id
   )
   select jsonb_build_object(
     'people', (
